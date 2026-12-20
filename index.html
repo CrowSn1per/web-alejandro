@@ -691,6 +691,32 @@
         [renderBio, renderExtras, renderAjustes, renderDescargas, renderOrden].forEach(fn => {
           try { fn(SITE_DATA); } catch (e) {}
         });
+        if (CURRENT_LANG !== 'es') {
+          $id('hero-sup').textContent = dict.heroSup;
+          $id('hero-title').innerHTML = dict.heroTitle;
+          $id('hero-desc').textContent = dict.heroDesc;
+          $id('hero-cta').textContent = dict.heroCta;
+          $id('bio-label').textContent = dict.bioLabel;
+          $id('bio-titulo').textContent = dict.bioTitulo;
+          $id('bio-parrafos').innerHTML = dict.bioParrafos.map(p => '<p>' + esc(p) + '</p>').join('');
+          const stEls = document.querySelectorAll('#bio-stats > div');
+          dict.stats.forEach((st, idx) => {
+            const ps = stEls[idx] && stEls[idx].querySelectorAll('p');
+            if (ps && ps.length >= 2) {
+              ps[0].textContent = st.valor;
+              ps[1].textContent = st.etiqueta;
+            }
+          });
+          $id('repertorio-intro').textContent = dict.repertorioIntro;
+          const rCards = document.querySelectorAll('#repertorio-grid > article');
+          dict.tarjetas.forEach((tj, idx) => {
+            const c = rCards[idx];
+            if (!c) return;
+            c.querySelector('h3').textContent = tj.titulo;
+            c.querySelector('p').textContent = tj.desc;
+          });
+          $id('contacto-intro').textContent = dict.contactoIntro;
+        }
       }
       renderConciertosLista(LAST_CONCIERTOS);
       renderVideosLista(LAST_VIDEOS);
@@ -863,11 +889,17 @@
       const dt = startRaw ? new Date(startRaw) : null;
       const validDate = dt && !Number.isNaN(dt.getTime());
 
-      const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      const mesesPorIdioma = {
+        es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+        en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        de: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
+      };
+      const meses = mesesPorIdioma[CURRENT_LANG] || mesesPorIdioma.es;
       const dia = validDate ? String(dt.getDate()) : '';
       const mesAnio = validDate ? meses[dt.getMonth()] + ' ' + String(dt.getFullYear()).slice(-2) : '';
+      const localeMap = { es: 'es-ES', en: 'en-GB', de: 'de-DE' };
       const hora = validDate && hasTime
-        ? dt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' h'
+        ? dt.toLocaleTimeString(localeMap[CURRENT_LANG] || 'es-ES', { hour: '2-digit', minute: '2-digit' }) + (CURRENT_LANG === 'es' ? ' h' : '')
         : '';
 
       const descHtml = String(ev.description || '');
