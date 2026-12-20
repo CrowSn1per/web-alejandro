@@ -212,7 +212,6 @@
         <div class="reveal delay-2 order-1 lg:order-2 relative max-w-md mx-auto lg:max-w-none w-full">
           <div class="absolute -inset-3 border border-gold/40 translate-x-4 translate-y-4"></div>
           <div class="relative overflow-hidden bg-carbon3 aspect-[4/5]">
-            <!-- Sustituye esta imagen por una fotografía propia -->
             <div class="w-full h-full transition duration-[1500ms] hover:scale-105">
               <img id="foto-biografia" src="https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=900&q=80"
                    alt="Fotografía artística de un concierto"
@@ -234,7 +233,6 @@
           <div class="gold-line mx-auto mt-7"></div>
         </div>
 
-        <!-- Los conciertos se cargan desde datos.json (editables en /admin). -->
         <div class="space-y-5" id="events-list">
           <p class="text-center text-gray-400 font-light py-10">Próximamente se anunciarán nuevas fechas.</p>
         </div>
@@ -288,7 +286,6 @@
           <div class="gold-line mx-auto mt-7"></div>
         </div>
 
-        <!-- Los vídeos se cargan desde datos.json. Edítalos desde el panel /admin (Vídeos de YouTube). -->
         <div id="videos-grid" class="grid md:grid-cols-2 gap-6">
           <figure class="reveal media-item card border border-white/10 overflow-hidden bg-carbon">
             <div class="media-thumb relative aspect-video cursor-pointer" data-youtube="">
@@ -443,10 +440,14 @@
     ['biografia', 'conciertos', 'repertorio', 'media', 'descargas', 'contacto']
       .map(id => document.getElementById(id)).forEach(s => s && spy.observe(s));
 
-    // ===== Contenido dinámico desde datos.json (editable con Decap CMS en /admin) =====
+    // ===== Utilidades =====
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const $id = (id) => document.getElementById(id);
+    const setText = (id, v) => { const el = $id(id); if (el && typeof v === 'string' && v.trim()) el.textContent = v.trim(); };
+    const safeUrl = (u) => { u = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(u) ? u : ''; };
+    const safeImg = (u) => { u = String(u == null ? '' : u).trim(); return u && !/^(javascript|vbscript|data:text)/i.test(u) ? u : ''; };
+    const safeFile = (u) => { u = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(u) || /^\/(?!\/)/.test(u) ? u : ''; };
 
-    // Acepta el ID de 11 caracteres o una URL completa de YouTube
     function youtubeId(v) {
       v = String(v == null ? '' : v).trim();
       if (!v) return '';
@@ -459,6 +460,29 @@
       container.querySelectorAll('.reveal').forEach(el => io.observe(el));
     }
 
+    const POS_RE = /^(left|center|right) (top|center|bottom)$/;
+    function frameImg(img, pos, zoom) {
+      if (!img) return;
+      pos = POS_RE.test(pos) ? pos : 'center center';
+      let z = parseInt(zoom, 10);
+      if (!(z >= 100)) z = 100;
+      if (z > 300) z = 300;
+      img.style.objectPosition = pos;
+      img.style.transformOrigin = pos;
+      img.style.transform = z === 100 ? '' : 'scale(' + (z / 100) + ')';
+    }
+
+    function setLink(id, url) {
+      const a = $id(id);
+      if (!a) return;
+      const ok = safeUrl(url);
+      if (ok) { a.href = ok; a.style.display = ''; }
+      else if (typeof url === 'string') { a.style.display = 'none'; }
+    }
+
+    function setMeta(sel, v) { const m = document.querySelector(sel); if (m) m.setAttribute('content', v); }
+
+    // ===== Renderizado desde datos.json =====
     function renderBio(data) {
       if (Array.isArray(data.biografia) && data.biografia.length) {
         const box = document.getElementById('bio-parrafos');
@@ -472,18 +496,17 @@
       frameImg(document.getElementById('foto-biografia'), data.foto_biografia_posicion, data.foto_biografia_zoom);
     }
 
-    function renderConciertos(data) {
-      if (!Array.isArray(data.conciertos)) return;
+    function renderConciertosLista(lista) {
       const box = document.getElementById('events-list');
-      if (!data.conciertos.length) {
+      if (!Array.isArray(lista) || !lista.length) {
         box.innerHTML = '<p class="text-center text-gray-400 font-light py-10">Próximamente se anunciarán nuevas fechas.</p>';
         return;
       }
-      box.innerHTML = data.conciertos.map((c, i) => {
+      const btn = 'self-start sm:self-center px-6 py-3 text-[11px] tracking-[.25em] uppercase whitespace-nowrap';
+      box.innerHTML = lista.map((c, i) => {
         const url = safeUrl(c.url);
-        const btn = 'self-start sm:self-center px-6 py-3 text-[11px] tracking-[.25em] uppercase whitespace-nowrap';
         let accion = '';
-        if (url) accion = '<a href="' + esc(url) + '" target="_blank" rel="noopener" class="' + btn + ' border border-gold text-gold hover:bg-gold hover:text-carbon transition-all duration-500"><i class="fa-solid fa-ticket mr-2"></i>Comprar entrada</a>';
+        if (url) accion = '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" class="' + btn + ' border border-gold text-gold hover:bg-gold hover:text-carbon transition-all duration-500"><i class="fa-solid fa-ticket mr-2"></i>Comprar entrada</a>';
         else if (c.aviso === 'libre') accion = '<span class="' + btn + ' border border-white/15 text-gray-400">Entrada libre</span>';
         else if (c.aviso === 'proximamente') accion = '<span class="' + btn + ' border border-white/15 text-gray-400">Próximamente</span>';
         return `
@@ -503,14 +526,68 @@
       observeNew(box);
     }
 
-    function renderVideos(data) {
-      if (!Array.isArray(data.videos)) return;
+    function renderConciertos(data) {
+      if (Array.isArray(data.conciertos)) renderConciertosLista(data.conciertos);
+    }
+
+    // Extrae URL y detecta estado de entrada desde la descripción de Google Calendar
+    function parseCalendarEvent(ev) {
+      const startRaw = (ev.start && (ev.start.dateTime || ev.start.date)) || '';
+      const hasTime = Boolean(ev.start && ev.start.dateTime);
+      const dt = startRaw ? new Date(startRaw) : null;
+      const validDate = dt && !Number.isNaN(dt.getTime());
+
+      const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      const dia = validDate ? String(dt.getDate()) : '';
+      const mesAnio = validDate ? meses[dt.getMonth()] + ' ' + String(dt.getFullYear()).slice(-2) : '';
+      const hora = validDate && hasTime
+        ? dt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' h'
+        : '';
+
+      const descHtml = String(ev.description || '');
+      const hrefMatch = descHtml.match(/href=["'](https?:\/\/[^"']+)["']/i);
+      const plainText = descHtml.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').trim();
+      const rawUrlMatch = plainText.match(/(https?:\/\/[^\s<>"']+)/i);
+      const url = safeUrl((hrefMatch && hrefMatch[1]) || (rawUrlMatch && rawUrlMatch[1]) || '');
+
+      let aviso = 'libre';
+      if (!url && /pr[oó]ximamente/i.test(plainText)) aviso = 'proximamente';
+
+      return {
+        dia,
+        mes_anio: mesAnio,
+        titulo: ev.summary || 'Concierto',
+        lugar: ev.location || '',
+        hora,
+        url,
+        aviso
+      };
+    }
+
+    async function cargarGoogleCalendar(ajustes) {
+      const apiKey = String((ajustes && ajustes.google_api_key) || '').trim();
+      const calId = String((ajustes && ajustes.google_calendar_id) || '').trim();
+      if (!apiKey || !calId) return;
+
+      const timeMin = encodeURIComponent(new Date().toISOString());
+      const endpoint = 'https://www.googleapis.com/calendar/v3/calendars/' +
+        encodeURIComponent(calId) + '/events?key=' + encodeURIComponent(apiKey) +
+        '&timeMin=' + timeMin + '&singleEvents=true&orderBy=startTime&maxResults=50';
+
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error('Calendar HTTP ' + res.status);
+      const json = await res.json();
+      const items = Array.isArray(json.items) ? json.items : [];
+      renderConciertosLista(items.map(parseCalendarEvent));
+    }
+
+    function renderVideosLista(lista) {
       const grid = document.getElementById('videos-grid');
-      if (!data.videos.length) {
+      if (!Array.isArray(lista) || !lista.length) {
         grid.innerHTML = '<p class="md:col-span-2 text-center text-gray-400 font-light py-10">Próximamente habrá nuevos vídeos.</p>';
         return;
       }
-      grid.innerHTML = data.videos.map((v, i) => {
+      grid.innerHTML = lista.map((v, i) => {
         const id = youtubeId(v.id);
         return `
         <figure class="reveal ${i % 2 ? 'delay-1' : ''} media-item card border border-white/10 overflow-hidden bg-carbon">
@@ -529,7 +606,31 @@
       observeNew(grid);
     }
 
-    // Reproducción: al hacer clic se incrusta el vídeo (solo si tiene ID)
+    function renderVideos(data) {
+      if (Array.isArray(data.videos)) renderVideosLista(data.videos);
+    }
+
+    async function cargarYouTubePlaylist(ajustes) {
+      const apiKey = String((ajustes && ajustes.google_api_key) || '').trim();
+      const playlistId = String((ajustes && ajustes.youtube_playlist_id) || '').trim();
+      if (!apiKey || !playlistId) return;
+
+      const endpoint = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=20&playlistId=' +
+        encodeURIComponent(playlistId) + '&key=' + encodeURIComponent(apiKey);
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error('YouTube HTTP ' + res.status);
+      const json = await res.json();
+      const items = (Array.isArray(json.items) ? json.items : [])
+        .map(it => {
+          const sn = it.snippet || {};
+          const vid = (sn.resourceId && sn.resourceId.videoId) || '';
+          return { titulo: sn.title || 'Vídeo', id: vid };
+        })
+        .filter(v => Boolean(v.id));
+
+      if (items.length) renderVideosLista(items);
+    }
+
     document.getElementById('videos-grid').addEventListener('click', (e) => {
       const box = e.target.closest('[data-youtube]');
       if (!box) return;
@@ -540,25 +641,55 @@
       box.classList.remove('cursor-pointer');
     });
 
-    // ===== Resto de textos y fotos (hero, estadísticas, repertorio, galería y contacto) =====
-    let CONTACT_EMAIL = 'arobaina.ct@gmail.com';
-
-    const $id = (id) => document.getElementById(id);
-    // Un campo vacío en el panel mantiene el texto original de la página
-    const setText = (id, v) => { const el = $id(id); if (el && typeof v === 'string' && v.trim()) el.textContent = v.trim(); };
-    const safeUrl = (u) => { u = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(u) ? u : ''; };
-    const safeImg = (u) => { u = String(u == null ? '' : u).trim(); return u && !/^(javascript|vbscript|data:text)/i.test(u) ? u : ''; };
-
-    function setLink(id, url) {
-      const a = $id(id);
-      if (!a) return;
-      const ok = safeUrl(url);
-      if (ok) { a.href = ok; a.style.display = ''; }
-      else if (typeof url === 'string') { a.style.display = 'none'; } // campo vaciado: se oculta el enlace
+    function renderGaleriaLista(lista) {
+      if (!Array.isArray(lista) || !lista.length) return;
+      const grid = $id('galeria-grid');
+      grid.innerHTML = lista.map((g, i) => {
+        const src = safeImg(g && g.foto);
+        const delay = i % 4 ? 'delay-' + (i % 4) : '';
+        const base = 'reveal ' + delay + ' card media-thumb aspect-square border border-white/10 overflow-hidden';
+        return src
+          ? '<div class="' + base + '"><div class="w-full h-full transition duration-700 hover:scale-105"><img src="' + esc(src) + '" alt="' + esc((g && g.descripcion) || 'Fotografía de una actuación') + '" loading="lazy" class="w-full h-full object-cover" /></div></div>'
+          : '<div class="' + base + ' flex items-center justify-center text-gold/40 text-3xl"><i class="fa-regular fa-image"></i></div>';
+      }).join('');
+      const conFoto = lista.filter(x => safeImg(x && x.foto));
+      grid.querySelectorAll('img').forEach((img, k) => frameImg(img, conFoto[k].posicion, conFoto[k].zoom));
+      observeNew(grid);
     }
 
+    async function cargarDriveGaleria(ajustes) {
+      const apiKey = String((ajustes && ajustes.google_api_key) || '').trim();
+      const folderId = String((ajustes && ajustes.google_drive_folder_id) || '').trim();
+      if (!apiKey || !folderId) return;
+
+      const q = "'" + folderId.replace(/'/g, "\\'") + "' in parents and mimeType contains 'image/' and trashed = false";
+      const endpoint = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) +
+        '&orderBy=name&fields=files(id,name,mimeType)&pageSize=50&key=' + encodeURIComponent(apiKey);
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error('Drive HTTP ' + res.status);
+      const json = await res.json();
+      const files = Array.isArray(json.files) ? json.files : [];
+      if (!files.length) return;
+
+      const fotos = files.map(f => {
+        const cleanDesc = String(f.name || '')
+          .replace(/\.[^/.]+$/, '')
+          .replace(/^\d+[_\-\s.]*/, '')
+          .replace(/[_-]+/g, ' ')
+          .trim();
+        return {
+          foto: 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(f.id),
+          descripcion: cleanDesc || 'Fotografía de actuación',
+          posicion: 'center center',
+          zoom: 100
+        };
+      });
+      renderGaleriaLista(fotos);
+    }
+
+    let CONTACT_EMAIL = 'arobaina.ct@gmail.com';
+
     function renderExtras(data) {
-      // Hero
       const h = data.hero || {};
       setText('hero-sup', h.subtitulo_superior);
       setText('hero-desc', h.subtitulo_descriptivo);
@@ -566,7 +697,6 @@
       if (bg) $id('hero-img').src = bg;
       frameImg($id('hero-img'), h.imagen_fondo_posicion, h.imagen_fondo_zoom);
 
-      // Biografía: título y 3 recuadros
       setText('bio-titulo', data.biografia_titulo);
       const stats = document.querySelectorAll('#bio-stats > div');
       (Array.isArray(data.estadisticas) ? data.estadisticas : []).forEach((e, i) => {
@@ -576,7 +706,6 @@
         if (e.etiqueta && String(e.etiqueta).trim()) ps[1].textContent = String(e.etiqueta).trim();
       });
 
-      // Repertorio: introducción y 3 tarjetas (se conservan los iconos)
       const r = data.repertorio || {};
       setText('repertorio-intro', r.intro);
       const cards = document.querySelectorAll('#repertorio-grid > article');
@@ -587,23 +716,10 @@
         if (t.descripcion && String(t.descripcion).trim()) c.querySelector('p').textContent = String(t.descripcion).trim();
       });
 
-      // Media: galería de fotos
       if (Array.isArray(data.galeria) && data.galeria.length) {
-        const grid = $id('galeria-grid');
-        grid.innerHTML = data.galeria.map((g, i) => {
-          const src = safeImg(g && g.foto);
-          const delay = i % 4 ? 'delay-' + (i % 4) : '';
-          const base = 'reveal ' + delay + ' card media-thumb aspect-square border border-white/10 overflow-hidden';
-          return src
-            ? '<div class="' + base + '"><div class="w-full h-full transition duration-700 hover:scale-105"><img src="' + esc(src) + '" alt="' + esc((g && g.descripcion) || 'Fotografía de una actuación') + '" loading="lazy" class="w-full h-full object-cover" /></div></div>'
-            : '<div class="' + base + ' flex items-center justify-center text-gold/40 text-3xl"><i class="fa-regular fa-image"></i></div>';
-        }).join('');
-        const conFoto = data.galeria.filter(x => safeImg(x && x.foto));
-        grid.querySelectorAll('img').forEach((img, k) => frameImg(img, conFoto[k].posicion, conFoto[k].zoom));
-        observeNew(grid);
+        renderGaleriaLista(data.galeria);
       }
 
-      // Contacto
       const c = data.contacto || {};
       setText('contacto-intro', c.intro);
       const mail = typeof c.email === 'string' ? c.email.trim() : '';
@@ -615,24 +731,9 @@
       setLink('social-facebook', c.facebook);
       setLink('social-instagram', c.instagram);
       setLink('social-youtube', c.youtube);
-      if (safeUrl(c.youtube)) $id('media-youtube').href = safeUrl(c.youtube); // "Ver más en YouTube" usa el mismo canal
+      if (safeUrl(c.youtube)) $id('media-youtube').href = safeUrl(c.youtube);
     }
 
-    // ===== Encuadre y zoom de fotos (desde /admin) =====
-    const POS_RE = /^(left|center|right) (top|center|bottom)$/;
-    function frameImg(img, pos, zoom) {
-      if (!img) return;
-      pos = POS_RE.test(pos) ? pos : 'center center';
-      let z = parseInt(zoom, 10);
-      if (!(z >= 100)) z = 100;
-      if (z > 300) z = 300;
-      img.style.objectPosition = pos;
-      img.style.transformOrigin = pos;
-      img.style.transform = z === 100 ? '' : 'scale(' + (z / 100) + ')';
-    }
-
-    // ===== Ajustes generales: título, descripción y favicon =====
-    function setMeta(sel, v) { const m = document.querySelector(sel); if (m) m.setAttribute('content', v); }
     function renderAjustes(data) {
       const a = data.ajustes || {};
       const titulo = typeof a.titulo_web === 'string' ? a.titulo_web.trim() : '';
@@ -661,12 +762,11 @@
       }
     }
 
-    // ===== Descargas (dossier, currículum...) =====
-    const safeFile = (u) => { u = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(u) || /^\/(?!\/)/.test(u) ? u : ''; };
     function descargasValidas(data) {
       const d = data.descargas || {};
       return (Array.isArray(d.archivos) ? d.archivos : []).filter(a => a && safeFile(a.archivo));
     }
+
     function renderDescargas(data) {
       const d = data.descargas || {};
       setText('descargas-titulo', d.titulo);
@@ -695,7 +795,6 @@
       observeNew(lista);
     }
 
-    // ===== Orden de los apartados =====
     const SECCIONES = { biografia: 'Biografía', conciertos: 'Conciertos', repertorio: 'Repertorio', media: 'Media', descargas: 'Descargas', contacto: 'Contacto' };
     const ORDEN_DEFECTO = ['biografia', 'conciertos', 'repertorio', 'media', 'descargas', 'contacto'];
     function renderOrden(data) {
@@ -710,8 +809,8 @@
       Object.keys(SECCIONES).forEach(k => { $id(k).hidden = orden.indexOf(k) === -1; });
       orden.forEach((k, i) => {
         const el = $id(k);
-        main.appendChild(el);                           // coloca cada apartado en su posición
-        el.classList.toggle('bg-carbon2', i % 2 === 1); // fondos alternos
+        main.appendChild(el);
+        el.classList.toggle('bg-carbon2', i % 2 === 1);
       });
 
       $id('nav-desktop').innerHTML = orden.map(k =>
@@ -721,17 +820,19 @@
       $id('hero-cta').style.display = orden.indexOf('conciertos') === -1 ? 'none' : '';
     }
 
-    // Carga de datos. Si falla (p. ej. abriendo el archivo sin servidor), se mantiene el contenido de respaldo.
     fetch('datos.json', { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(data => {
         [renderBio, renderConciertos, renderVideos, renderExtras, renderAjustes, renderDescargas, renderOrden].forEach(fn => {
           try { fn(data); } catch (e) { console.warn('Error en ' + fn.name, e); }
         });
+        const ajustes = data.ajustes || {};
+        cargarGoogleCalendar(ajustes).catch(err => console.warn('Google Calendar no disponible:', err));
+        cargarYouTubePlaylist(ajustes).catch(err => console.warn('YouTube playlist no disponible:', err));
+        cargarDriveGaleria(ajustes).catch(err => console.warn('Google Drive galería no disponible:', err));
       })
       .catch(err => console.warn('No se pudo cargar datos.json; se muestra el contenido de respaldo.', err));
 
-    // Netlify Identity: tras iniciar sesión, redirige al panel /admin
     if (window.netlifyIdentity) {
       window.netlifyIdentity.on('init', user => {
         if (!user) {
@@ -740,7 +841,6 @@
       });
     }
 
-    // Formulario de contacto: valida y abre el cliente de correo con el mensaje preparado
     const form = document.getElementById('contact-form');
     const feedback = document.getElementById('form-feedback');
     form.addEventListener('submit', (e) => {
