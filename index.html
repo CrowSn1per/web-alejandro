@@ -456,6 +456,30 @@
       return /^[\w-]{11}$/.test(v) ? v : '';
     }
 
+    function extraerCalendarId(valor) {
+      const s = String(valor == null ? '' : valor).trim();
+      if (!s) return '';
+      const srcMatch = s.match(/[?&](?:src|cid)=([^&]+)/i);
+      if (srcMatch && srcMatch[1]) {
+        try { return decodeURIComponent(srcMatch[1]); } catch (_) { return srcMatch[1]; }
+      }
+      return s;
+    }
+
+    function extraerPlaylistId(valor) {
+      const s = String(valor == null ? '' : valor).trim();
+      if (!s) return '';
+      const m = s.match(/[?&]list=([A-Za-z0-9_-]+)/);
+      return m ? m[1] : '';
+    }
+
+    function extraerDriveFolderId(valor) {
+      const s = String(valor == null ? '' : valor).trim();
+      if (!s) return '';
+      const m = s.match(/\/folders\/([A-Za-z0-9_-]+)/) || s.match(/[?&]id=([A-Za-z0-9_-]+)/);
+      return m ? m[1] : s;
+    }
+
     function observeNew(container) {
       container.querySelectorAll('.reveal').forEach(el => io.observe(el));
     }
@@ -530,7 +554,6 @@
       if (Array.isArray(data.conciertos)) renderConciertosLista(data.conciertos);
     }
 
-    // Extrae URL y detecta estado de entrada desde la descripción de Google Calendar
     function parseCalendarEvent(ev) {
       const startRaw = (ev.start && (ev.start.dateTime || ev.start.date)) || '';
       const hasTime = Boolean(ev.start && ev.start.dateTime);
@@ -566,7 +589,7 @@
 
     async function cargarGoogleCalendar(ajustes) {
       const apiKey = String((ajustes && ajustes.google_api_key) || '').trim();
-      const calId = String((ajustes && ajustes.google_calendar_id) || '').trim();
+      const calId = extraerCalendarId((ajustes && ajustes.enlace_google_calendar) || '');
       if (!apiKey || !calId) return;
 
       const timeMin = encodeURIComponent(new Date().toISOString());
@@ -610,25 +633,37 @@
       if (Array.isArray(data.videos)) renderVideosLista(data.videos);
     }
 
-    async function cargarYouTubePlaylist(ajustes) {
+    async function cargarYouTubeDesdeEnlace(ajustes) {
+      const rawUrl = String((ajustes && ajustes.enlace_youtube) || '').trim();
+      if (!rawUrl) return;
+
       const apiKey = String((ajustes && ajustes.google_api_key) || '').trim();
-      const playlistId = String((ajustes && ajustes.youtube_playlist_id) || '').trim();
-      if (!apiKey || !playlistId) return;
+      const playlistId = extraerPlaylistId(rawUrl);
 
-      const endpoint = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=20&playlistId=' +
-        encodeURIComponent(playlistId) + '&key=' + encodeURIComponent(apiKey);
-      const res = await fetch(endpoint);
-      if (!res.ok) throw new Error('YouTube HTTP ' + res.status);
-      const json = await res.json();
-      const items = (Array.isArray(json.items) ? json.items : [])
-        .map(it => {
-          const sn = it.snippet || {};
-          const vid = (sn.resourceId && sn.resourceId.videoId) || '';
-          return { titulo: sn.title || 'Vídeo', id: vid };
-        })
-        .filter(v => Boolean(v.id));
+      if (apiKey && playlistId) {
+        const endpoint = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=20&playlistId=' +
+          encodeURIComponent(playlistId) + '&key=' + encodeURIComponent(apiKey);
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error('YouTube HTTP ' + res.status);
+        const json = await res.json();
+        const items = (Array.isArray(json.items) ? json.items : [])
+          .map(it => {
+            const sn = it.snippet || {};
+            const vid = (sn.resourceId && sn.resourceId.videoId) || '';
+            return { titulo: sn.title || 'Vídeo', id: vid };
+          })
+          .filter(v => Boolean(v.id));
 
-      if (items.length) renderVideosLista(items);
+        if (items.length) {
+          renderVideosLista(items);
+          return;
+        }
+      }
+
+      const singleId = youtubeId(rawUrl);
+      if (singleId) {
+        renderVideosLista([{ titulo: 'Vídeo destacado', id: singleId }]);
+      }
     }
 
     document.getElementById('videos-grid').addEventListener('click', (e) => {
@@ -659,7 +694,7 @@
 
     async function cargarDriveGaleria(ajustes) {
       const apiKey = String((ajustes && ajustes.google_api_key) || '').trim();
-      const folderId = String((ajustes && ajustes.google_drive_folder_id) || '').trim();
+      const folderId = extraerDriveFolderId((ajustes && ajustes.enlace_google_drive) || '');
       if (!apiKey || !folderId) return;
 
       const q = "'" + folderId.replace(/'/g, "\\'") + "' in parents and mimeType contains 'image/' and trashed = false";
@@ -731,7 +766,10 @@
       setLink('social-facebook', c.facebook);
       setLink('social-instagram', c.instagram);
       setLink('social-youtube', c.youtube);
-      if (safeUrl(c.youtube)) $id('media-youtube').href = safeUrl(c.youtube);
+
+      const ajustes = data.ajustes || {};
+      const ytEnlace = safeUrl(ajustes.enlace_youtube) || safeUrl(c.youtube);
+      if (ytEnlace) $id('media-youtube').href = ytEnlace;
     }
 
     function renderAjustes(data) {
@@ -828,7 +866,7 @@
         });
         const ajustes = data.ajustes || {};
         cargarGoogleCalendar(ajustes).catch(err => console.warn('Google Calendar no disponible:', err));
-        cargarYouTubePlaylist(ajustes).catch(err => console.warn('YouTube playlist no disponible:', err));
+        cargarYouTubeDesdeEnlace(ajustes).catch(err => console.warn('YouTube no disponible:', err));
         cargarDriveGaleria(ajustes).catch(err => console.warn('Google Drive galería no disponible:', err));
       })
       .catch(err => console.warn('No se pudo cargar datos.json; se muestra el contenido de respaldo.', err));

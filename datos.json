@@ -4,9 +4,9 @@
     "descripcion_web": "Alejandro Robaina, sopranista canario especializado en música barroca, antigua y lírica. Conciertos, repertorio y contacto.",
     "favicon": "",
     "google_api_key": "",
-    "google_calendar_id": "arobaina.ct@gmail.com",
-    "youtube_playlist_id": "",
-    "google_drive_folder_id": ""
+    "enlace_google_calendar": "https://calendar.google.com/calendar/embed?src=arobaina.ct%40gmail.com",
+    "enlace_youtube": "",
+    "enlace_google_drive": ""
   },
   "orden_secciones": [
     "biografia",
