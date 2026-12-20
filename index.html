@@ -619,6 +619,99 @@
       return I18N[CURRENT_LANG] || I18N.es;
     }
 
+    let RAW_CALENDAR_ITEMS = null;
+
+    const DYNAMIC_PHRASES = {
+      en: {
+        'dossier y currículum': 'Press Kit & Biography',
+        'dossier y curriculum': 'Press Kit & Biography',
+        'dossier artístico': 'Artistic Press Kit',
+        'dossier artistico': 'Artistic Press Kit',
+        'dossier': 'Press Kit',
+        'currículum': 'Biography / CV',
+        'curriculum': 'Biography / CV',
+        'biografía': 'Biography',
+        'biografia': 'Biography',
+        'programa de mano': 'Concert Program',
+        'repertorio': 'Repertoire',
+        'concierto': 'Concert',
+        'recital': 'Recital',
+        'concierto de navidad': 'Christmas Concert',
+        'concierto barroco': 'Baroque Concert',
+        'música barroca': 'Baroque Music',
+        'musica barroca': 'Baroque Music'
+      },
+      de: {
+        'dossier y currículum': 'Pressemappe & Lebenslauf',
+        'dossier y curriculum': 'Pressemappe & Lebenslauf',
+        'dossier artístico': 'Künstlerische Pressemappe',
+        'dossier artistico': 'Künstlerische Pressemappe',
+        'dossier': 'Pressemappe',
+        'currículum': 'Lebenslauf',
+        'curriculum': 'Lebenslauf',
+        'biografía': 'Biografie',
+        'biografia': 'Biografie',
+        'programa de mano': 'Programmheft',
+        'repertorio': 'Repertoire',
+        'concierto': 'Konzert',
+        'recital': 'Liederabend / Rezital',
+        'concierto de navidad': 'Weihnachtskonzert',
+        'concierto barroco': 'Barockkonzert',
+        'música barroca': 'Barockmusik',
+        'musica barroca': 'Barockmusik'
+      }
+    };
+
+    const WORD_REPLACEMENTS = {
+      en: [
+        [/\bdossier\b/gi, 'Press Kit'],
+        [/\bcurr[íi]culum\b/gi, 'CV'],
+        [/\bbiograf[íi]a\b/gi, 'Biography'],
+        [/\bconcierto\b/gi, 'Concert'],
+        [/\bconciertos\b/gi, 'Concerts'],
+        [/\bnavidad\b/gi, 'Christmas'],
+        [/\bbarroco\b/gi, 'Baroque'],
+        [/\bm[úu]sica\b/gi, 'Music'],
+        [/\bprograma\b/gi, 'Program'],
+        [/\bteatro\b/gi, 'Theater'],
+        [/\bauditorio\b/gi, 'Auditorium'],
+        [/\bcatedral\b/gi, 'Cathedral'],
+        [/\biglesia\b/gi, 'Church']
+      ],
+      de: [
+        [/\bdossier\b/gi, 'Pressemappe'],
+        [/\bcurr[íi]culum\b/gi, 'Lebenslauf'],
+        [/\bbiograf[íi]a\b/gi, 'Biografie'],
+        [/\bconcierto\b/gi, 'Konzert'],
+        [/\bconciertos\b/gi, 'Konzerte'],
+        [/\bnavidad\b/gi, 'Weihnachten'],
+        [/\bbarroco\b/gi, 'Barock'],
+        [/\bm[úu]sica\b/gi, 'Musik'],
+        [/\bprograma\b/gi, 'Programm'],
+        [/\bteatro\b/gi, 'Theater'],
+        [/\bauditorio\b/gi, 'Auditorium'],
+        [/\bcatedral\b/gi, 'Kathedrale'],
+        [/\biglesia\b/gi, 'Kirche']
+      ]
+    };
+
+    function translateDynamicText(text, kind) {
+      const str = String(text || '').trim();
+      if (!str || CURRENT_LANG === 'es') return str;
+      const lower = str.toLowerCase();
+      const exactMap = DYNAMIC_PHRASES[CURRENT_LANG];
+      if (exactMap && Object.prototype.hasOwnProperty.call(exactMap, lower)) {
+        return exactMap[lower];
+      }
+      const rules = WORD_REPLACEMENTS[CURRENT_LANG] || [];
+      let out = str;
+      for (const [rx, rep] of rules) {
+        out = out.replace(rx, rep);
+      }
+      return out;
+    }
+
+
     function applyLanguage(lang) {
       CURRENT_LANG = I18N[lang] ? lang : 'es';
       localStorage.setItem('site_lang', CURRENT_LANG);
@@ -718,7 +811,11 @@
           $id('contacto-intro').textContent = dict.contactoIntro;
         }
       }
-      renderConciertosLista(LAST_CONCIERTOS);
+      if (Array.isArray(RAW_CALENDAR_ITEMS)) {
+        renderConciertosLista(RAW_CALENDAR_ITEMS.map(parseCalendarEvent));
+      } else {
+        renderConciertosLista(LAST_CONCIERTOS);
+      }
       renderVideosLista(LAST_VIDEOS);
     }
 
@@ -869,8 +966,8 @@
             <p class="font-title text-xs tracking-[.3em] uppercase text-gray-400 mt-2">${esc(String(c.mes_anio == null ? '' : c.mes_anio).trim())}</p>
           </div>
           <div class="flex-1">
-            <h3 class="font-display text-xl sm:text-2xl text-mist">${esc(String(c.titulo == null ? '' : c.titulo).trim())}</h3>
-            ${c.lugar ? '<p class="text-gray-400 font-light mt-2 text-[15px]"><i class="fa-solid fa-location-dot text-gold mr-2"></i>' + esc(c.lugar) + '</p>' : ''}
+            <h3 class="font-display text-xl sm:text-2xl text-mist">${esc(translateDynamicText(String(c.titulo == null ? '' : c.titulo).trim(), 'concert_title'))}</h3>
+            ${c.lugar ? '<p class="text-gray-400 font-light mt-2 text-[15px]"><i class="fa-solid fa-location-dot text-gold mr-2"></i>' + esc(translateDynamicText(String(c.lugar).trim(), 'concert_place')) + '</p>' : ''}
             ${c.hora ? '<p class="text-gray-400 font-light mt-1 text-[15px]"><i class="fa-regular fa-clock text-gold mr-2"></i>' + esc(c.hora) + '</p>' : ''}
           </div>
           ${accion}
@@ -936,6 +1033,7 @@
       if (!res.ok) throw new Error('Calendar HTTP ' + res.status);
       const json = await res.json();
       const items = Array.isArray(json.items) ? json.items : [];
+      RAW_CALENDAR_ITEMS = items;
       renderConciertosLista(items.map(parseCalendarEvent));
     }
 
@@ -1153,8 +1251,10 @@
         const url = safeFile(a.archivo);
         let ext = (url.split('?')[0].split('#')[0].split('.').pop() || '').toLowerCase();
         if (!/^[a-z0-9]{1,5}$/.test(ext)) ext = '';
-        const titulo = String(a.titulo == null ? '' : a.titulo).trim() || 'Documento';
-        const desc = String(a.descripcion == null ? '' : a.descripcion).trim();
+        const rawTitulo = String(a.titulo == null ? '' : a.titulo).trim() || 'Documento';
+        const rawDesc = String(a.descripcion == null ? '' : a.descripcion).trim();
+        const titulo = translateDynamicText(rawTitulo, 'doc_title');
+        const desc = translateDynamicText(rawDesc, 'doc_desc');
         return `
         <article class="reveal ${i % 3 ? 'delay-' + (i % 3) : ''} card border border-white/10 bg-white/[0.03] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-5">
           <div class="w-14 h-14 shrink-0 border border-gold/50 text-gold flex items-center justify-center text-xl"><i class="fa-solid ${iconos[ext] || 'fa-file-lines'}"></i></div>
