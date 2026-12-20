@@ -627,9 +627,13 @@
         'dossier y curriculum': 'Press Kit & Biography',
         'dossier artístico': 'Artistic Press Kit',
         'dossier artistico': 'Artistic Press Kit',
+        'currículum artístico': 'Artistic Biography / CV',
+        'curriculum artistico': 'Artistic Biography / CV',
+        'dossier para prensa': 'Press Kit for Media',
         'dossier': 'Press Kit',
         'currículum': 'Biography / CV',
         'curriculum': 'Biography / CV',
+        'documentación y recursos para programadores, organizadores y prensa.': 'Documentation and resources for promoters, organizers, and press.',
         'biografía': 'Biography',
         'biografia': 'Biography',
         'programa de mano': 'Concert Program',
@@ -646,9 +650,13 @@
         'dossier y curriculum': 'Pressemappe & Lebenslauf',
         'dossier artístico': 'Künstlerische Pressemappe',
         'dossier artistico': 'Künstlerische Pressemappe',
+        'currículum artístico': 'Künstlerischer Lebenslauf',
+        'curriculum artistico': 'Künstlerischer Lebenslauf',
+        'dossier para prensa': 'Pressemappe für die Presse',
         'dossier': 'Pressemappe',
         'currículum': 'Lebenslauf',
         'curriculum': 'Lebenslauf',
+        'documentación y recursos para programadores, organizadores y prensa.': 'Dokumentation und Materialien für Veranstalter, Organisatoren und Presse.',
         'biografía': 'Biografie',
         'biografia': 'Biografie',
         'programa de mano': 'Programmheft',
@@ -667,6 +675,14 @@
         [/\bdossier\b/gi, 'Press Kit'],
         [/\bcurr[íi]culum\b/gi, 'CV'],
         [/\bbiograf[íi]a\b/gi, 'Biography'],
+        [/\bart[íi]stico\b/gi, 'Artistic'],
+        [/\bpara\b/gi, 'for'],
+        [/\bprensa\b/gi, 'Press'],
+        [/\bdocumentaci[óo]n\b/gi, 'Documentation'],
+        [/\brecursos\b/gi, 'Resources'],
+        [/\bprogramadores\b/gi, 'Promoters'],
+        [/\borganizadores\b/gi, 'Organizers'],
+        [/\by\b/gi, 'and'],
         [/\bconcierto\b/gi, 'Concert'],
         [/\bconciertos\b/gi, 'Concerts'],
         [/\bnavidad\b/gi, 'Christmas'],
@@ -682,6 +698,14 @@
         [/\bdossier\b/gi, 'Pressemappe'],
         [/\bcurr[íi]culum\b/gi, 'Lebenslauf'],
         [/\bbiograf[íi]a\b/gi, 'Biografie'],
+        [/\bart[íi]stico\b/gi, 'Künstlerisch'],
+        [/\bpara\b/gi, 'für'],
+        [/\bprensa\b/gi, 'Presse'],
+        [/\bdocumentaci[óo]n\b/gi, 'Dokumentation'],
+        [/\brecursos\b/gi, 'Materialien'],
+        [/\bprogramadores\b/gi, 'Veranstalter'],
+        [/\borganizadores\b/gi, 'Organisatoren'],
+        [/\by\b/gi, 'und'],
         [/\bconcierto\b/gi, 'Konzert'],
         [/\bconciertos\b/gi, 'Konzerte'],
         [/\bnavidad\b/gi, 'Weihnachten'],
@@ -1242,9 +1266,14 @@
 
     function renderDescargas(data) {
       const d = data.descargas || {};
-      setText('descargas-titulo', d.titulo);
+      const dict = tDict();
+      const rawSecTitle = (typeof d.titulo === 'string' && d.titulo.trim()) ? d.titulo.trim() : dict.descargasTitulo;
+      $id('descargas-titulo').textContent = CURRENT_LANG === 'es' ? rawSecTitle : translateDynamicText(rawSecTitle, 'sec_title');
       const intro = $id('descargas-intro');
-      if (typeof d.intro === 'string' && d.intro.trim()) { intro.textContent = d.intro.trim(); intro.hidden = false; }
+      if (typeof d.intro === 'string' && d.intro.trim()) {
+        intro.textContent = CURRENT_LANG === 'es' ? d.intro.trim() : translateDynamicText(d.intro.trim(), 'sec_intro');
+        intro.hidden = false;
+      }
       const iconos = { pdf: 'fa-file-pdf', doc: 'fa-file-word', docx: 'fa-file-word', zip: 'fa-file-zipper', rar: 'fa-file-zipper', jpg: 'fa-file-image', jpeg: 'fa-file-image', png: 'fa-file-image', mp3: 'fa-file-audio', wav: 'fa-file-audio' };
       const lista = $id('descargas-lista');
       lista.innerHTML = descargasValidas(data).map((a, i) => {
