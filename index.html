@@ -104,6 +104,14 @@
     .play-btn { transition: transform .35s ease, background .35s ease; }
     .media-item:hover .play-btn { transform: scale(1.12); background: #c9a961; color: #111; }
 
+
+    /* Selector de idioma ES | EN | DE */
+    .lang-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+    .lang-switch span { color: rgba(243,244,246,.3); user-select: none; }
+    .lang-btn { background: transparent; border: 0; color: #9ca3af; cursor: pointer; padding: 2px 4px; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .2em; transition: color .25s ease; }
+    .lang-btn:hover, .lang-btn.active { color: #c9a961; }
+    .lang-btn.active { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+
     ::selection { background: #c9a961; color: #111; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -129,6 +137,16 @@
         <li><a href="#contacto" class="nav-link text-gray-300 hover:text-gold transition-colors">Contacto</a></li>
       </ul>
 
+      <div class="hidden md:flex items-center gap-6">
+        <div class="lang-switch" role="group" aria-label="Selector de idioma">
+          <button type="button" data-lang="es" class="lang-btn active">ES</button>
+          <span>|</span>
+          <button type="button" data-lang="en" class="lang-btn">EN</button>
+          <span>|</span>
+          <button type="button" data-lang="de" class="lang-btn">DE</button>
+        </div>
+      </div>
+
       <button id="menu-btn" class="md:hidden text-mist text-2xl w-10 h-10 flex items-center justify-center" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
         <i class="fa-solid fa-bars" id="menu-icon"></i>
       </button>
@@ -142,6 +160,16 @@
         <li><a href="#media" class="mobile-link block py-4 border-b border-white/5 text-gray-300 hover:text-gold">Media</a></li>
         <li><a href="#contacto" class="mobile-link block py-4 text-gray-300 hover:text-gold">Contacto</a></li>
       </ul>
+      <div class="px-6 py-4 border-t border-white/10 flex items-center justify-between">
+        <span class="text-xs tracking-widest uppercase text-gray-400">Idioma</span>
+        <div class="lang-switch" role="group" aria-label="Selector de idioma">
+          <button type="button" data-lang="es" class="lang-btn active">ES</button>
+          <span>|</span>
+          <button type="button" data-lang="en" class="lang-btn">EN</button>
+          <span>|</span>
+          <button type="button" data-lang="de" class="lang-btn">DE</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -154,7 +182,7 @@
       <div class="hero-overlay absolute inset-0" aria-hidden="true"></div>
       <div class="relative z-10 max-w-4xl pt-20">
         <p id="hero-sup" class="reveal font-title text-gold tracking-[.4em] text-xs sm:text-sm uppercase mb-6">Música barroca · Antigua · Lírica</p>
-        <h1 class="reveal delay-1 font-display text-4xl sm:text-6xl lg:text-7xl font-medium leading-tight text-mist">
+        <h1 id="hero-title" class="reveal delay-1 font-display text-4xl sm:text-6xl lg:text-7xl font-medium leading-tight text-mist">
           Alejandro Robaina <span class="text-gold/70 font-light">|</span> <span class="italic text-goldsoft">Sopranista</span>
         </h1>
         <div class="reveal delay-1 gold-line mx-auto my-8"></div>
@@ -176,7 +204,7 @@
     <section id="biografia" class="py-24 lg:py-32 px-6 lg:px-10">
       <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
         <div class="reveal order-2 lg:order-1">
-          <p class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Biografía</p>
+          <p id="bio-label" class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Biografía</p>
           <h2 id="bio-titulo" class="font-display text-3xl sm:text-5xl text-mist leading-tight">Una voz canaria para el repertorio antiguo</h2>
           <div class="gold-line my-7 !mx-0" style="background:linear-gradient(90deg,#c9a961,transparent)"></div>
 
@@ -228,8 +256,8 @@
     <section id="conciertos" class="py-24 lg:py-32 px-6 lg:px-10 bg-carbon2">
       <div class="max-w-5xl mx-auto">
         <div class="reveal text-center mb-16">
-          <p class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Agenda</p>
-          <h2 class="font-display text-3xl sm:text-5xl text-mist">Próximos Conciertos</h2>
+          <p id="conciertos-label" class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Agenda</p>
+          <h2 id="conciertos-titulo" class="font-display text-3xl sm:text-5xl text-mist">Próximos Conciertos</h2>
           <div class="gold-line mx-auto mt-7"></div>
         </div>
 
@@ -243,8 +271,8 @@
     <section id="repertorio" class="py-24 lg:py-32 px-6 lg:px-10">
       <div class="max-w-6xl mx-auto">
         <div class="reveal text-center mb-16">
-          <p class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Interpretación</p>
-          <h2 class="font-display text-3xl sm:text-5xl text-mist">Repertorio</h2>
+          <p id="repertorio-label" class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Interpretación</p>
+          <h2 id="repertorio-titulo" class="font-display text-3xl sm:text-5xl text-mist">Repertorio</h2>
           <div class="gold-line mx-auto mt-7"></div>
           <p id="repertorio-intro" class="text-gray-400 font-light max-w-2xl mx-auto mt-7 leading-relaxed">
             Un universo sonoro donde la agilidad, el color y el agudo del sopranista encuentran su lugar natural.
@@ -272,7 +300,7 @@
         </div>
 
         <div class="reveal text-center mt-14">
-          <a href="#contacto" class="inline-block border border-gold text-gold hover:bg-gold hover:text-carbon px-10 py-4 text-xs tracking-[.25em] uppercase transition-all duration-500">Proponer un concierto</a>
+          <a id="repertorio-cta" href="#contacto" class="inline-block border border-gold text-gold hover:bg-gold hover:text-carbon px-10 py-4 text-xs tracking-[.25em] uppercase transition-all duration-500">Proponer un concierto</a>
         </div>
       </div>
     </section>
@@ -281,8 +309,8 @@
     <section id="media" class="py-24 lg:py-32 px-6 lg:px-10 bg-carbon2">
       <div class="max-w-6xl mx-auto">
         <div class="reveal text-center mb-16">
-          <p class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Multimedia</p>
-          <h2 class="font-display text-3xl sm:text-5xl text-mist">Media</h2>
+          <p id="media-label" class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Multimedia</p>
+          <h2 id="media-titulo" class="font-display text-3xl sm:text-5xl text-mist">Media</h2>
           <div class="gold-line mx-auto mt-7"></div>
         </div>
 
@@ -322,7 +350,7 @@
 
         <div class="reveal text-center mt-12">
           <a id="media-youtube" href="https://www.youtube.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-3 text-gold hover:text-goldsoft tracking-[.2em] text-xs uppercase transition-colors">
-            <i class="fa-brands fa-youtube text-lg"></i> Ver más en YouTube
+            <i class="fa-brands fa-youtube text-lg"></i> <span id="media-youtube-texto">Ver más en YouTube</span>
           </a>
         </div>
       </div>
@@ -332,7 +360,7 @@
     <section id="descargas" hidden class="py-24 lg:py-32 px-6 lg:px-10">
       <div class="max-w-4xl mx-auto">
         <div class="reveal text-center mb-16">
-          <p class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Documentación</p>
+          <p id="descargas-label" class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Documentación</p>
           <h2 id="descargas-titulo" class="font-display text-3xl sm:text-5xl text-mist">Dossier y Currículum</h2>
           <div class="gold-line mx-auto mt-7"></div>
           <p id="descargas-intro" hidden class="text-gray-400 font-light max-w-2xl mx-auto mt-7 leading-relaxed"></p>
@@ -345,8 +373,8 @@
     <section id="contacto" class="py-24 lg:py-32 px-6 lg:px-10">
       <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-16 lg:gap-24">
         <div class="reveal">
-          <p class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Contacto</p>
-          <h2 class="font-display text-3xl sm:text-5xl text-mist leading-tight">Hablemos de música</h2>
+          <p id="contacto-label" class="font-title text-gold tracking-[.35em] text-xs uppercase mb-4">Contacto</p>
+          <h2 id="contacto-titulo" class="font-display text-3xl sm:text-5xl text-mist leading-tight">Hablemos de música</h2>
           <div class="gold-line my-7" style="background:linear-gradient(90deg,#c9a961,transparent)"></div>
           <p id="contacto-intro" class="text-gray-300 font-light leading-relaxed mb-10">
             Para conciertos, colaboraciones, contrataciones o cualquier consulta, escríbeme y te responderé lo antes posible.
@@ -355,13 +383,13 @@
           <a id="contacto-email" href="mailto:arobaina.ct@gmail.com" class="flex items-center gap-5 group">
             <span class="w-12 h-12 border border-gold/50 text-gold flex items-center justify-center group-hover:bg-gold group-hover:text-carbon transition-all duration-500"><i class="fa-regular fa-envelope"></i></span>
             <span>
-              <span class="block text-[11px] tracking-[.25em] uppercase text-gray-500">Correo electrónico</span>
+              <span id="contacto-email-label" class="block text-[11px] tracking-[.25em] uppercase text-gray-500">Correo electrónico</span>
               <span id="contacto-email-texto" class="block text-mist group-hover:text-gold transition-colors">arobaina.ct@gmail.com</span>
             </span>
           </a>
 
           <div class="mt-10">
-            <p class="text-[11px] tracking-[.25em] uppercase text-gray-500 mb-4">Redes sociales</p>
+            <p id="contacto-social-label" class="text-[11px] tracking-[.25em] uppercase text-gray-500 mb-4">Redes sociales</p>
             <div class="flex gap-4">
               <a id="social-facebook" href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook" class="w-12 h-12 border border-white/15 text-gray-300 hover:border-gold hover:text-gold flex items-center justify-center transition-all duration-500"><i class="fa-brands fa-facebook-f"></i></a>
               <a id="social-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" class="w-12 h-12 border border-white/15 text-gray-300 hover:border-gold hover:text-gold flex items-center justify-center transition-all duration-500"><i class="fa-brands fa-instagram"></i></a>
@@ -372,19 +400,19 @@
 
         <form id="contact-form" class="reveal delay-1 space-y-8 border border-white/10 bg-carbon2 p-8 sm:p-10" novalidate>
           <div>
-            <label for="nombre" class="block text-[11px] tracking-[.25em] uppercase text-gray-400 mb-2">Nombre</label>
+            <label id="label-nombre" for="nombre" class="block text-[11px] tracking-[.25em] uppercase text-gray-400 mb-2">Nombre</label>
             <input id="nombre" name="nombre" type="text" required class="field w-full py-3 text-mist" placeholder="Tu nombre" />
           </div>
           <div>
-            <label for="correo" class="block text-[11px] tracking-[.25em] uppercase text-gray-400 mb-2">Correo electrónico</label>
+            <label id="label-correo" for="correo" class="block text-[11px] tracking-[.25em] uppercase text-gray-400 mb-2">Correo electrónico</label>
             <input id="correo" name="correo" type="email" required class="field w-full py-3 text-mist" placeholder="tu@correo.com" />
           </div>
           <div>
-            <label for="mensaje" class="block text-[11px] tracking-[.25em] uppercase text-gray-400 mb-2">Mensaje</label>
+            <label id="label-mensaje" for="mensaje" class="block text-[11px] tracking-[.25em] uppercase text-gray-400 mb-2">Mensaje</label>
             <textarea id="mensaje" name="mensaje" rows="4" required class="field w-full py-3 text-mist resize-none" placeholder="¿En qué puedo ayudarte?"></textarea>
           </div>
           <p id="form-feedback" class="text-sm min-h-[1.25rem]" role="status" aria-live="polite"></p>
-          <button type="submit" class="w-full border border-gold text-gold hover:bg-gold hover:text-carbon py-4 text-xs tracking-[.3em] uppercase transition-all duration-500">
+          <button id="btn-enviar" type="submit" class="w-full border border-gold text-gold hover:bg-gold hover:text-carbon py-4 text-xs tracking-[.3em] uppercase transition-all duration-500">
             Enviar mensaje
           </button>
         </form>
@@ -395,13 +423,286 @@
   <!-- ============ FOOTER ============ -->
   <footer class="border-t border-white/10 bg-carbon2 px-6 py-12 text-center">
     <p class="font-title tracking-[.3em] text-gold text-sm mb-4">ALEJANDRO ROBAINA</p>
-    <p class="text-gray-500 text-sm font-light">&copy; <span id="year"></span> Alejandro Robaina. Todos los derechos reservados.</p>
-    <p class="text-gray-600 text-xs font-light mt-3 max-w-2xl mx-auto leading-relaxed">
+    <p id="footer-copy" class="text-gray-500 text-sm font-light">&copy; <span id="year"></span> Alejandro Robaina. Todos los derechos reservados.</p>
+    <p id="footer-legal" class="text-gray-600 text-xs font-light mt-3 max-w-2xl mx-auto leading-relaxed">
       Aviso legal: los contenidos de este sitio (textos, imágenes, vídeos y grabaciones) están protegidos por derechos de propiedad intelectual y no pueden reproducirse sin autorización expresa de su titular. Los datos enviados mediante el formulario se utilizan únicamente para responder a tu consulta.
     </p>
   </footer>
 
   <script>
+
+    // ===== Idiomas ES | EN | DE =====
+    const I18N = {
+      es: {
+        nav: { biografia: 'Biografía', conciertos: 'Conciertos', repertorio: 'Repertorio', media: 'Media', descargas: 'Descargas', contacto: 'Contacto' },
+        heroSup: 'Música barroca · Antigua · Lírica',
+        heroTitle: 'Alejandro Robaina <span class="text-gold/70 font-light">|</span> <span class="italic text-goldsoft">Sopranista</span>',
+        heroDesc: 'Una voz de amplio registro y agilidad en el agudo, al servicio del repertorio barroco y de la música antigua.',
+        heroCta: 'Próximos Conciertos',
+        bioLabel: 'Biografía',
+        bioTitulo: 'Una voz canaria para el repertorio antiguo',
+        bioParrafos: [
+          'Sopranista canario, Alejandro Robaina cultiva un registro excepcional que alcanza el do sobreagudo, con una agilidad y una limpieza en el agudo que le permiten abordar con naturalidad el repertorio barroco, la música antigua y la lírica.',
+          'Cursa la titulación superior de Interpretación de Canto en el Conservatorio Superior de Música de Canarias, formación que compagina con una activa trayectoria escénica en las islas.',
+          'Miembro del coro de la Orquesta Filarmónica de Gran Canaria, desarrolla su carrera como intérprete con una convicción: la técnica al servicio de la emoción y del texto.'
+        ],
+        stats: [
+          { valor: 'Do', etiqueta: 'Sobreagudo' },
+          { valor: 'Barroco', etiqueta: 'Repertorio' },
+          { valor: 'Canarias', etiqueta: 'Origen' }
+        ],
+        conciertosLabel: 'Agenda',
+        conciertosTitulo: 'Próximos Conciertos',
+        sinConciertos: 'Próximamente se anunciarán nuevas fechas.',
+        comprarEntrada: 'Comprar entrada',
+        entradaLibre: 'Entrada libre',
+        proximamente: 'Próximamente',
+        repertorioLabel: 'Interpretación',
+        repertorioTitulo: 'Repertorio',
+        repertorioIntro: 'Un universo sonoro donde la agilidad, el color y el agudo del sopranista encuentran su lugar natural.',
+        tarjetas: [
+          { titulo: 'Música barroca', desc: 'Arias y cantatas del Barroco, donde el virtuosismo, la ornamentación y la agilidad en el registro agudo cobran todo su sentido.' },
+          { titulo: 'Música antigua', desc: 'Repertorio anterior al clasicismo, abordado con sensibilidad hacia el texto, la retórica y el estilo propio de cada época.' },
+          { titulo: 'Lírica', desc: 'Arias y obras de concierto en las que la expresividad dramática y el control del agudo se ponen al servicio de la emoción.' }
+        ],
+        repertorioCta: 'Proponer un concierto',
+        mediaLabel: 'Multimedia',
+        mediaTitulo: 'Media',
+        pulsaReproducir: 'Pulsa para reproducir',
+        videoProximamente: 'Vídeo próximamente',
+        verMasYoutube: 'Ver más en YouTube',
+        descargasLabel: 'Documentación',
+        descargasTitulo: 'Dossier y Currículum',
+        descargar: 'Descargar',
+        contactoLabel: 'Contacto',
+        contactoTitulo: 'Hablemos de música',
+        contactoIntro: 'Para conciertos, colaboraciones, contrataciones o cualquier consulta, escríbeme y te responderé lo antes posible.',
+        emailLabel: 'Correo electrónico',
+        socialLabel: 'Redes sociales',
+        labelNombre: 'Nombre',
+        placeholderNombre: 'Tu nombre',
+        labelCorreo: 'Correo electrónico',
+        placeholderCorreo: 'tu@correo.com',
+        labelMensaje: 'Mensaje',
+        placeholderMensaje: '¿En qué puedo ayudarte?',
+        btnEnviar: 'Enviar mensaje',
+        formError: 'Por favor, completa todos los campos con un correo válido.',
+        formEnviado: (nombre) => 'Gracias, ' + nombre + '. Se abrirá tu aplicación de correo para enviar el mensaje.',
+        footerCopy: (year) => '&copy; ' + year + ' Alejandro Robaina. Todos los derechos reservados.',
+        footerLegal: 'Aviso legal: los contenidos de este sitio (textos, imágenes, vídeos y grabaciones) están protegidos por derechos de propiedad intelectual y no pueden reproducirse sin autorización expresa de su titular. Los datos enviados mediante el formulario se utilizan únicamente para responder a tu consulta.'
+      },
+      en: {
+        nav: { biografia: 'Biography', conciertos: 'Concerts', repertorio: 'Repertoire', media: 'Media', descargas: 'Downloads', contacto: 'Contact' },
+        heroSup: 'Baroque music · Early music · Opera & Lyric',
+        heroTitle: 'Alejandro Robaina <span class="text-gold/70 font-light">|</span> <span class="italic text-goldsoft">Sopranist</span>',
+        heroDesc: 'A voice of wide range and high-register agility, devoted to Baroque repertoire and early music.',
+        heroCta: 'Upcoming Concerts',
+        bioLabel: 'Biography',
+        bioTitulo: 'A Canary Island voice for early repertoire',
+        bioParrafos: [
+          'Canary Island sopranist Alejandro Robaina cultivates an exceptional vocal range reaching high C (C6), with agility and clarity in the upper register that allow him to approach Baroque repertoire, early music, and lyric works naturally.',
+          'He studies vocal performance at the Conservatorio Superior de Música de Canarias, combining his conservatory training with an active stage presence across the islands.',
+          'A member of the choir of the Gran Canaria Philharmonic Orchestra, he builds his performing career around a core conviction: technique in service of emotion and text.'
+        ],
+        stats: [
+          { valor: 'C6', etiqueta: 'High Range' },
+          { valor: 'Baroque', etiqueta: 'Repertoire' },
+          { valor: 'Canaries', etiqueta: 'Origin' }
+        ],
+        conciertosLabel: 'Schedule',
+        conciertosTitulo: 'Upcoming Concerts',
+        sinConciertos: 'New dates will be announced soon.',
+        comprarEntrada: 'Buy tickets',
+        entradaLibre: 'Free admission',
+        proximamente: 'Coming soon',
+        repertorioLabel: 'Performance',
+        repertorioTitulo: 'Repertoire',
+        repertorioIntro: 'A sonic world where the sopranist’s agility, timbre, and upper range find their natural home.',
+        tarjetas: [
+          { titulo: 'Baroque music', desc: 'Baroque arias and cantatas where virtuosity, ornamentation, and agility in the upper register come fully alive.' },
+          { titulo: 'Early music', desc: 'Pre-Classical repertoire approached with sensitivity to text, rhetoric, and period style.' },
+          { titulo: 'Lyric repertoire', desc: 'Arias and concert works in which dramatic expression and upper-register control serve emotional storytelling.' }
+        ],
+        repertorioCta: 'Book a concert',
+        mediaLabel: 'Multimedia',
+        mediaTitulo: 'Media',
+        pulsaReproducir: 'Click to play',
+        videoProximamente: 'Video coming soon',
+        verMasYoutube: 'More on YouTube',
+        descargasLabel: 'Documentation',
+        descargasTitulo: 'Press Kit & Biography',
+        descargar: 'Download',
+        contactoLabel: 'Contact',
+        contactoTitulo: 'Let’s talk music',
+        contactoIntro: 'For concerts, collaborations, bookings, or any inquiries, feel free to write and I will reply as soon as possible.',
+        emailLabel: 'Email',
+        socialLabel: 'Social media',
+        labelNombre: 'Name',
+        placeholderNombre: 'Your name',
+        labelCorreo: 'Email address',
+        placeholderCorreo: 'you@email.com',
+        labelMensaje: 'Message',
+        placeholderMensaje: 'How can I help you?',
+        btnEnviar: 'Send message',
+        formError: 'Please complete all fields with a valid email address.',
+        formEnviado: (nombre) => 'Thank you, ' + nombre + '. Your email client will open to send the message.',
+        footerCopy: (year) => '&copy; ' + year + ' Alejandro Robaina. All rights reserved.',
+        footerLegal: 'Legal notice: all content on this site (texts, images, videos, and recordings) is protected by intellectual property rights and may not be reproduced without express authorization. Information submitted through the contact form is used solely to reply to your inquiry.'
+      },
+      de: {
+        nav: { biografia: 'Biografie', conciertos: 'Konzerte', repertorio: 'Repertoire', media: 'Medien', descargas: 'Downloads', contacto: 'Kontakt' },
+        heroSup: 'Barockmusik · Alte Musik · Konzert & Gesang',
+        heroTitle: 'Alejandro Robaina <span class="text-gold/70 font-light">|</span> <span class="italic text-goldsoft">Sopranist</span>',
+        heroDesc: 'Eine Stimme mit großem Tonumfang und Beweglichkeit in der Höhe im Dienst von Barockrepertoire und Alter Musik.',
+        heroCta: 'Kommende Konzerte',
+        bioLabel: 'Biografie',
+        bioTitulo: 'Eine kanarische Stimme für Alte Musik',
+        bioParrafos: [
+          'Der kanarische Sopranist Alejandro Robaina pflegt einen außergewöhnlichen Stimmumfang bis zum hohen C (c³), verbunden mit Beweglichkeit und Klarheit in der Höhe, die ihm den natürlichen Zugang zu Barockrepertoire, Alter Musik und Gesangsliteratur eröffnen.',
+          'Er absolviert sein Studium im Fach Gesang am Conservatorio Superior de Música de Canarias und verbindet seine Ausbildung mit einer regen Bühnentätigkeit auf den Inseln.',
+          'Als Mitglied des Chores des Orquesta Filarmónica de Gran Canaria folgt er einer klaren Überzeugung: Technik im Dienst von Emotion und Text.'
+        ],
+        stats: [
+          { valor: 'c³', etiqueta: 'Höhenumfang' },
+          { valor: 'Barock', etiqueta: 'Repertoire' },
+          { valor: 'Kanaren', etiqueta: 'Herkunft' }
+        ],
+        conciertosLabel: 'Termine',
+        conciertosTitulo: 'Kommende Konzerte',
+        sinConciertos: 'Neue Termine werden in Kürze bekanntgegeben.',
+        comprarEntrada: 'Tickets kaufen',
+        entradaLibre: 'Eintritt frei',
+        proximamente: 'Demnächst',
+        repertorioLabel: 'Interpretation',
+        repertorioTitulo: 'Repertoire',
+        repertorioIntro: 'Ein Klangraum, in dem Beweglichkeit, Klangfarbe und Höhe des Sopranisten ihre natürliche Mitte finden.',
+        tarjetas: [
+          { titulo: 'Barockmusik', desc: 'Arien und Kantaten des Barock, in denen Virtuosität, Verzierungskunst und Beweglichkeit in der Höhe zur Geltung kommen.' },
+          { titulo: 'Alte Musik', desc: 'Vorklassisches Repertoire mit feinem Gespür für Text, Rhetorik und historische Aufführungspraxis.' },
+          { titulo: 'Gesangsliteratur', desc: 'Arien und Konzertwerke, in denen dramatischer Ausdruck und Höhenkontrolle der Emotion dienen.' }
+        ],
+        repertorioCta: 'Konzert anfragen',
+        mediaLabel: 'Multimedia',
+        mediaTitulo: 'Medien',
+        pulsaReproducir: 'Zum Abspielen klicken',
+        videoProximamente: 'Video folgt in Kürze',
+        verMasYoutube: 'Mehr auf YouTube',
+        descargasLabel: 'Dokumente',
+        descargasTitulo: 'Pressemappe & Lebenslauf',
+        descargar: 'Herunterladen',
+        contactoLabel: 'Kontakt',
+        contactoTitulo: 'Sprechen wir über Musik',
+        contactoIntro: 'Für Konzerte, Kooperationen, Engagements oder Anfragen schreiben Sie mir gerne – ich melde mich so bald wie möglich.',
+        emailLabel: 'E-Mail',
+        socialLabel: 'Soziale Medien',
+        labelNombre: 'Name',
+        placeholderNombre: 'Ihr Name',
+        labelCorreo: 'E-Mail-Adresse',
+        placeholderCorreo: 'ihre@email.de',
+        labelMensaje: 'Nachricht',
+        placeholderMensaje: 'Wie kann ich Ihnen helfen?',
+        btnEnviar: 'Nachricht senden',
+        formError: 'Bitte füllen Sie alle Felder mit einer gültigen E-Mail-Adresse aus.',
+        formEnviado: (nombre) => 'Vielen Dank, ' + nombre + '. Ihr E-Mail-Programm öffnet sich zum Senden der Nachricht.',
+        footerCopy: (year) => '&copy; ' + year + ' Alejandro Robaina. Alle Rechte vorbehalten.',
+        footerLegal: 'Rechtlicher Hinweis: Die Inhalte dieser Website (Texte, Bilder, Videos und Aufnahmen) sind urheberrechtlich geschützt und dürfen ohne ausdrückliche Genehmigung nicht vervielfältigt werden. Über das Kontaktformular übermittelte Daten werden ausschließlich zur Beantwortung Ihrer Anfrage verwendet.'
+      }
+    };
+
+    let CURRENT_LANG = localStorage.getItem('site_lang') || 'es';
+    if (!I18N[CURRENT_LANG]) CURRENT_LANG = 'es';
+    let SITE_DATA = null;
+    let LAST_CONCIERTOS = null;
+    let LAST_VIDEOS = null;
+
+    function tDict() {
+      return I18N[CURRENT_LANG] || I18N.es;
+    }
+
+    function applyLanguage(lang) {
+      CURRENT_LANG = I18N[lang] ? lang : 'es';
+      localStorage.setItem('site_lang', CURRENT_LANG);
+      document.documentElement.lang = CURRENT_LANG;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === CURRENT_LANG);
+      });
+
+      const dict = tDict();
+      $id('hero-sup').textContent = dict.heroSup;
+      $id('hero-title').innerHTML = dict.heroTitle;
+      $id('hero-desc').textContent = dict.heroDesc;
+      $id('hero-cta').textContent = dict.heroCta;
+
+      $id('bio-label').textContent = dict.bioLabel;
+      $id('bio-titulo').textContent = dict.bioTitulo;
+      $id('bio-parrafos').innerHTML = dict.bioParrafos.map(p => '<p>' + esc(p) + '</p>').join('');
+
+      const statEls = document.querySelectorAll('#bio-stats > div');
+      dict.stats.forEach((st, idx) => {
+        const ps = statEls[idx] && statEls[idx].querySelectorAll('p');
+        if (ps && ps.length >= 2) {
+          ps[0].textContent = st.valor;
+          ps[1].textContent = st.etiqueta;
+        }
+      });
+
+      $id('conciertos-label').textContent = dict.conciertosLabel;
+      $id('conciertos-titulo').textContent = dict.conciertosTitulo;
+
+      $id('repertorio-label').textContent = dict.repertorioLabel;
+      $id('repertorio-titulo').textContent = dict.repertorioTitulo;
+      $id('repertorio-intro').textContent = dict.repertorioIntro;
+      const cards = document.querySelectorAll('#repertorio-grid > article');
+      dict.tarjetas.forEach((tj, idx) => {
+        const c = cards[idx];
+        if (!c) return;
+        c.querySelector('h3').textContent = tj.titulo;
+        c.querySelector('p').textContent = tj.desc;
+      });
+      $id('repertorio-cta').textContent = dict.repertorioCta;
+
+      $id('media-label').textContent = dict.mediaLabel;
+      $id('media-titulo').textContent = dict.mediaTitulo;
+      $id('media-youtube-texto').textContent = dict.verMasYoutube;
+
+      $id('descargas-label').textContent = dict.descargasLabel;
+      $id('descargas-titulo').textContent = dict.descargasTitulo;
+
+      $id('contacto-label').textContent = dict.contactoLabel;
+      $id('contacto-titulo').textContent = dict.contactoTitulo;
+      $id('contacto-intro').textContent = dict.contactoIntro;
+      $id('contacto-email-label').textContent = dict.emailLabel;
+      $id('contacto-social-label').textContent = dict.socialLabel;
+
+      $id('label-nombre').textContent = dict.labelNombre;
+      $id('nombre').placeholder = dict.placeholderNombre;
+      $id('label-correo').textContent = dict.labelCorreo;
+      $id('correo').placeholder = dict.placeholderCorreo;
+      $id('label-mensaje').textContent = dict.labelMensaje;
+      $id('mensaje').placeholder = dict.placeholderMensaje;
+      $id('btn-enviar').textContent = dict.btnEnviar;
+
+      const yr = new Date().getFullYear();
+      $id('footer-copy').innerHTML = dict.footerCopy(yr);
+      $id('footer-legal').textContent = dict.footerLegal;
+
+      if (SITE_DATA) {
+        [renderBio, renderExtras, renderAjustes, renderDescargas, renderOrden].forEach(fn => {
+          try { fn(SITE_DATA); } catch (e) {}
+        });
+      }
+      renderConciertosLista(LAST_CONCIERTOS);
+      renderVideosLista(LAST_VIDEOS);
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyLanguage(btn.dataset.lang);
+        setMenu(false);
+      });
+    });
+
     // Año del pie de página
     document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -521,18 +822,20 @@
     }
 
     function renderConciertosLista(lista) {
+      LAST_CONCIERTOS = Array.isArray(lista) ? lista : null;
+      const dict = tDict();
       const box = document.getElementById('events-list');
       if (!Array.isArray(lista) || !lista.length) {
-        box.innerHTML = '<p class="text-center text-gray-400 font-light py-10">Próximamente se anunciarán nuevas fechas.</p>';
+        box.innerHTML = '<p class="text-center text-gray-400 font-light py-10">' + esc(dict.sinConciertos) + '</p>';
         return;
       }
       const btn = 'self-start sm:self-center px-6 py-3 text-[11px] tracking-[.25em] uppercase whitespace-nowrap';
       box.innerHTML = lista.map((c, i) => {
         const url = safeUrl(c.url);
         let accion = '';
-        if (url) accion = '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" class="' + btn + ' border border-gold text-gold hover:bg-gold hover:text-carbon transition-all duration-500"><i class="fa-solid fa-ticket mr-2"></i>Comprar entrada</a>';
-        else if (c.aviso === 'libre') accion = '<span class="' + btn + ' border border-white/15 text-gray-400">Entrada libre</span>';
-        else if (c.aviso === 'proximamente') accion = '<span class="' + btn + ' border border-white/15 text-gray-400">Próximamente</span>';
+        if (url) accion = '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" class="' + btn + ' border border-gold text-gold hover:bg-gold hover:text-carbon transition-all duration-500"><i class="fa-solid fa-ticket mr-2"></i>' + esc(dict.comprarEntrada) + '</a>';
+        else if (c.aviso === 'libre') accion = '<span class="' + btn + ' border border-white/15 text-gray-400">' + esc(dict.entradaLibre) + '</span>';
+        else if (c.aviso === 'proximamente') accion = '<span class="' + btn + ' border border-white/15 text-gray-400">' + esc(dict.proximamente) + '</span>';
         return `
         <article class="reveal ${i % 3 ? 'delay-' + (i % 3) : ''} card border border-white/10 bg-carbon p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6">
           <div class="sm:w-28 shrink-0 text-center sm:border-r border-white/10 sm:pr-6">
@@ -605,9 +908,11 @@
     }
 
     function renderVideosLista(lista) {
+      LAST_VIDEOS = Array.isArray(lista) ? lista : null;
+      const dict = tDict();
       const grid = document.getElementById('videos-grid');
       if (!Array.isArray(lista) || !lista.length) {
-        grid.innerHTML = '<p class="md:col-span-2 text-center text-gray-400 font-light py-10">Próximamente habrá nuevos vídeos.</p>';
+        grid.innerHTML = '<p class="md:col-span-2 text-center text-gray-400 font-light py-10">' + esc(dict.videoProximamente) + '</p>';
         return;
       }
       grid.innerHTML = lista.map((v, i) => {
@@ -622,7 +927,7 @@
           </div>
           <figcaption class="p-5">
             <h3 class="font-display text-lg text-mist">${esc(v.titulo)}</h3>
-            <p class="text-gray-500 text-sm font-light mt-1">${id ? 'Pulsa para reproducir' : 'Vídeo próximamente'}</p>
+            <p class="text-gray-500 text-sm font-light mt-1">${id ? esc(dict.pulsaReproducir) : esc(dict.videoProximamente)}</p>
           </figcaption>
         </figure>`;
       }).join('');
@@ -826,7 +1131,7 @@
             ${desc ? '<p class="text-gray-400 font-light mt-1 text-[15px]">' + esc(desc) + '</p>' : ''}
           </div>
           <a href="${esc(url)}" download target="_blank" rel="noopener" class="self-start sm:self-center border border-gold text-gold hover:bg-gold hover:text-carbon px-6 py-3 text-[11px] tracking-[.25em] uppercase transition-all duration-500 whitespace-nowrap">
-            <i class="fa-solid fa-download mr-2"></i>Descargar${ext ? ' · ' + esc(ext.toUpperCase()) : ''}
+            <i class="fa-solid fa-download mr-2"></i>${esc(tDict().descargar)}${ext ? ' · ' + esc(ext.toUpperCase()) : ''}
           </a>
         </article>`;
       }).join('');
@@ -851,19 +1156,24 @@
         el.classList.toggle('bg-carbon2', i % 2 === 1);
       });
 
+      const navLabels = (tDict().nav) || SECCIONES;
       $id('nav-desktop').innerHTML = orden.map(k =>
-        '<li><a href="#' + k + '" class="nav-link text-gray-300 hover:text-gold transition-colors">' + SECCIONES[k] + '</a></li>').join('');
+        '<li><a href="#' + k + '" class="nav-link text-gray-300 hover:text-gold transition-colors">' + esc(navLabels[k] || SECCIONES[k]) + '</a></li>').join('');
       $id('nav-mobile').innerHTML = orden.map((k, i) =>
-        '<li><a href="#' + k + '" class="mobile-link block py-4 ' + (i < orden.length - 1 ? 'border-b border-white/5 ' : '') + 'text-gray-300 hover:text-gold">' + SECCIONES[k] + '</a></li>').join('');
+        '<li><a href="#' + k + '" class="mobile-link block py-4 ' + (i < orden.length - 1 ? 'border-b border-white/5 ' : '') + 'text-gray-300 hover:text-gold">' + esc(navLabels[k] || SECCIONES[k]) + '</a></li>').join('');
       $id('hero-cta').style.display = orden.indexOf('conciertos') === -1 ? 'none' : '';
     }
+
+    applyLanguage(CURRENT_LANG);
 
     fetch('datos.json', { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(data => {
+        SITE_DATA = data;
         [renderBio, renderConciertos, renderVideos, renderExtras, renderAjustes, renderDescargas, renderOrden].forEach(fn => {
           try { fn(data); } catch (e) { console.warn('Error en ' + fn.name, e); }
         });
+        applyLanguage(CURRENT_LANG);
         const ajustes = data.ajustes || {};
         cargarGoogleCalendar(ajustes).catch(err => console.warn('Google Calendar no disponible:', err));
         cargarYouTubeDesdeEnlace(ajustes).catch(err => console.warn('YouTube no disponible:', err));
@@ -888,9 +1198,10 @@
       const mensaje = form.mensaje.value.trim();
       const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 
+      const dict = tDict();
       if (!nombre || !emailOk || !mensaje) {
         feedback.className = 'text-sm min-h-[1.25rem] text-red-400';
-        feedback.textContent = 'Por favor, completa todos los campos con un correo válido.';
+        feedback.textContent = dict.formError;
         return;
       }
       const subject = encodeURIComponent('Contacto web: ' + nombre);
@@ -898,7 +1209,7 @@
       window.location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + subject + '&body=' + body;
 
       feedback.className = 'text-sm min-h-[1.25rem] text-gold';
-      feedback.textContent = 'Gracias, ' + nombre + '. Se abrirá tu aplicación de correo para enviar el mensaje.';
+      feedback.textContent = dict.formEnviado(nombre);
       form.reset();
     });
   </script>
