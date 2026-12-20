@@ -4,8 +4,8 @@
     "descripcion_web": "Alejandro Robaina, sopranista canario especializado en música barroca, antigua y lírica. Conciertos, repertorio y contacto.",
     "favicon": "",
     "google_api_key": "",
-    "enlace_google_calendar": "https://calendar.google.com/calendar/embed?src=arobaina.ct%40gmail.com",
-    "enlace_youtube": "",
+    "enlace_google_calendar": "https://calendar.google.com/calendar/u/0?cid=MDJlOWY2ODA2NGZjZmIxZWUxNGU5MGMzMjM5ODgxMWIwZDRmOTdlNjBlMTc0NWE0NjdmODVlMGI2Y2YyNjU0ZUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t",
+    "enlace_youtube": "https://www.youtube.com/@alejandrorobaina.sopranist",
     "enlace_google_drive": ""
   },
   "orden_secciones": [
@@ -46,35 +46,7 @@
       "etiqueta": "Origen"
     }
   ],
-  "conciertos": [
-    {
-      "dia": "4 ",
-      "mes_anio": "Dic 2026",
-      "titulo": "Tosca (Como miembro de COFGC)",
-      "lugar": "Auditorio Alfredo Krauss - Las Palmas de Gran Canaria",
-      "hora": "20:00 h",
-      "url": "https://ofgc.janto.es/janto/main.php?Nivel=Evento&idEvento=OT2627AB8&_gl=1*rqaqu*_ga*ODU2NTkwMDIuMTc5NTUxMDkyMQ..*_ga_EE3EXN8JSV*czE3OTU1MTA5MjAkbzEkZzEkdDE3OTU1MTA5MjYkajU3JGwwJGgxNjcyNTIzMDMz*_gcl_au*NzA0NjY4Njk3LjE3OTU1MTA5MjQ.",
-      "aviso": "ninguno"
-    },
-    {
-      "dia": "18",
-      "mes_anio": "Dic 2026",
-      "titulo": "Concierto Benéfico de Navidad (Como miembro de COFGC)",
-      "lugar": "Auditorio Alfredo Krauss - Las Palmas de Gran Canaria",
-      "hora": "20:00 h",
-      "url": "https://auditorioalfredokraus.es/evento/concierto-solidario-de-navidad-2026-orquesta-filarmonica-de-gran-canaria",
-      "aviso": "ninguno"
-    },
-    {
-      "dia": "14",
-      "mes_anio": "Mar 27",
-      "titulo": "Concierto de compositoras ",
-      "lugar": "Gabinete Literario - Las Palmas de Gran Canaria",
-      "hora": "12:00 h",
-      "url": "",
-      "aviso": "libre"
-    }
-  ],
+  "conciertos": [],
   "repertorio": {
     "intro": "Un universo sonoro donde la agilidad, el color y el agudo del sopranista encuentran su lugar natural.",
     "tarjetas": [
