@@ -20,7 +20,7 @@ collections:
           - label: "Ajustes generales e integraciones Google"
             name: "ajustes"
             widget: "object"
-            collapsed: true
+            collapsed: false
             fields:
               - label: "Título de la web"
                 name: "titulo_web"
@@ -42,22 +42,21 @@ collections:
                 widget: "string"
                 required: false
                 hint: "Clave de API de Google Cloud con Calendar API v3, YouTube Data API v3 y Google Drive API v3 activadas."
-              - label: "ID de Google Calendar (Conciertos)"
-                name: "google_calendar_id"
+              - label: "Enlace de Google Calendar (Conciertos y fechas)"
+                name: "enlace_google_calendar"
                 widget: "string"
                 required: false
-                default: "arobaina.ct@gmail.com"
-                hint: "Correo o ID del calendario público de conciertos (por defecto arobaina.ct@gmail.com)."
-              - label: "ID de lista de reproducción de YouTube"
-                name: "youtube_playlist_id"
+                hint: "Pega aquí el enlace de tu Google Calendar (embed/cid/src) o el ID/correo del calendario (ej. arobaina.ct@gmail.com)."
+              - label: "Enlace de YouTube (Lista de reproducción o canal)"
+                name: "enlace_youtube"
                 widget: "string"
                 required: false
-                hint: "ID de la playlist pública (empieza por PL... o UU...). Si se deja vacío, se usan los vídeos manuales."
-              - label: "ID de carpeta pública de Google Drive (Galería)"
-                name: "google_drive_folder_id"
+                hint: "Pega el enlace de una playlist (con list=...) o de tu canal/vídeo de YouTube para cargar la galería de vídeos."
+              - label: "Enlace de Google Drive (Carpeta de galería de fotos)"
+                name: "enlace_google_drive"
                 widget: "string"
                 required: false
-                hint: "ID de la carpeta compartida en Drive. Ordena por nombre (01_, 02_, 10_...). Si se deja vacío, se usa la galería manual."
+                hint: "Pega aquí el enlace de la carpeta de Google Drive (drive.google.com/drive/folders/...) compartida en modo lectura."
 
           # ---------- ORDEN DE LOS APARTADOS ----------
           - label: "Orden de los apartados"
@@ -189,12 +188,12 @@ collections:
                 hint: "Ejemplo: Sobreagudo"
 
           # ---------- CONCIERTOS (RESPALDO MANUAL) ----------
-          - label: "Conciertos (respaldo si no usas Google Calendar)"
+          - label: "Conciertos (respaldo si no usas enlace de Google Calendar)"
             name: "conciertos"
             widget: "list"
             label_singular: "concierto"
             summary: "{{fields.dia}} {{fields.mes_anio}} · {{fields.titulo}}"
-            hint: "Si configuras Google API Key y Calendar ID, los conciertos se cargan automáticamente desde Google Calendar."
+            hint: "Si configuras Google API Key y el enlace de Google Calendar, las fechas se cargan automáticamente."
             fields:
               - label: "Día"
                 name: "dia"
@@ -256,12 +255,12 @@ collections:
                     widget: "text"
 
           # ---------- MEDIA (RESPALDO MANUAL) ----------
-          - label: "Vídeos de YouTube (respaldo si no usas playlist)"
+          - label: "Vídeos de YouTube (respaldo si no usas enlace de YouTube)"
             name: "videos"
             widget: "list"
             label_singular: "vídeo"
             summary: "{{fields.titulo}}"
-            hint: "Si configuras una lista de reproducción de YouTube arriba, se cargará automáticamente desde allí."
+            hint: "Si configuras el enlace de YouTube arriba, la galería de vídeos se carga automáticamente desde allí."
             fields:
               - label: "Título"
                 name: "titulo"
@@ -272,12 +271,12 @@ collections:
                 required: false
                 hint: "Es la parte final de la URL: youtube.com/watch?v=ESTE_ID (11 caracteres). También sirve pegar la URL completa."
 
-          - label: "Galería de fotos (respaldo si no usas carpeta de Drive)"
+          - label: "Galería de fotos (respaldo si no usas enlace de Google Drive)"
             name: "galeria"
             widget: "list"
             label_singular: "foto"
             summary: "{{fields.descripcion}}"
-            hint: "Si configuras una carpeta de Google Drive arriba, se cargará automáticamente desde allí ordenada por nombre."
+            hint: "Si configuras el enlace de carpeta de Google Drive arriba, la galería se carga automáticamente ordenada por nombre."
             fields:
               - label: "Foto"
                 name: "foto"
