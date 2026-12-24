@@ -173,11 +173,40 @@
     </div>
   </header>
 
+  <script>
+    (function () {
+      try {
+        const cachedHero = localStorage.getItem('ar_hero_img_url') || '';
+        const cachedBio = localStorage.getItem('ar_bio_img_url') || '';
+        const hImg = document.getElementById('hero-img');
+        const bImg = document.getElementById('foto-biografia');
+        if (hImg) {
+          hImg.addEventListener('load', () => {
+            if (hImg.src && !hImg.src.startsWith('data:image/gif')) hImg.classList.remove('opacity-0');
+          });
+          if (cachedHero) {
+            hImg.src = cachedHero;
+            hImg.classList.remove('opacity-0');
+          }
+        }
+        if (bImg) {
+          bImg.addEventListener('load', () => {
+            if (bImg.src && !bImg.src.startsWith('data:image/gif')) bImg.classList.remove('opacity-0');
+          });
+          if (cachedBio) {
+            bImg.src = cachedBio;
+            bImg.classList.remove('opacity-0');
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+
   <main>
     <!-- ============ HERO ============ -->
     <section id="inicio" class="hero-bg min-h-screen flex items-center justify-center text-center px-6 relative overflow-hidden">
       <div class="absolute inset-0 overflow-hidden" aria-hidden="true">
-        <img id="hero-img" src="https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=1920&q=80" alt="" fetchpriority="high" class="w-full h-full object-cover" />
+        <img id="hero-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" fetchpriority="high" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" />
       </div>
       <div class="hero-overlay absolute inset-0" aria-hidden="true"></div>
       <div class="relative z-10 max-w-4xl pt-20">
@@ -241,9 +270,9 @@
           <div class="absolute -inset-3 border border-gold/40 translate-x-4 translate-y-4"></div>
           <div class="relative overflow-hidden bg-carbon3 aspect-[4/5]">
             <div class="w-full h-full transition duration-[1500ms] hover:scale-105">
-              <img id="foto-biografia" src="https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=900&q=80"
+              <img id="foto-biografia" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
                    alt="Fotografía artística de un concierto"
-                   class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-[1500ms]"
+                   class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-[1500ms] opacity-0"
                    onerror="this.style.display='none'" />
             </div>
             <div class="absolute inset-0 bg-gradient-to-t from-carbon/70 via-transparent to-transparent pointer-events-none"></div>
@@ -928,6 +957,14 @@
       return m ? m[1] : s;
     }
 
+    function extraerDriveFileId(valor) {
+      const s = String(valor == null ? '' : valor).trim();
+      if (!s) return '';
+      const m = s.match(/\/file\/d\/([A-Za-z0-9_-]+)/) || s.match(/\/d\/([A-Za-z0-9_-]+)/) || s.match(/[?&]id=([A-Za-z0-9_-]+)/);
+      if (m) return m[1];
+      return /^[A-Za-z0-9_-]{15,}$/.test(s) ? s : '';
+    }
+
     function observeNew(container) {
       container.querySelectorAll('.reveal').forEach(el => io.observe(el));
     }
@@ -960,10 +997,16 @@
         const box = document.getElementById('bio-parrafos');
         box.innerHTML = data.biografia.map(t => '<p>' + esc(t) + '</p>').join('');
       }
-      if (data.foto_biografia) {
+      const driveBio = extraerDriveFileId(data.foto_biografia_drive || (data.biografia_drive && data.biografia_drive.archivo) || '');
+      const resolvedBio = driveBio
+        ? 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveBio) + '=w1200'
+        : safeImg(data.foto_biografia);
+      if (resolvedBio) {
         const img = document.getElementById('foto-biografia');
         img.style.display = '';
-        img.src = data.foto_biografia;
+        if (img.src !== resolvedBio) img.src = resolvedBio;
+        img.classList.remove('opacity-0');
+        try { localStorage.setItem('ar_bio_img_url', resolvedBio); } catch (_) {}
       }
       frameImg(document.getElementById('foto-biografia'), data.foto_biografia_posicion, data.foto_biografia_zoom);
     }
@@ -1187,8 +1230,16 @@
       const h = data.hero || {};
       setText('hero-sup', h.subtitulo_superior);
       setText('hero-desc', h.subtitulo_descriptivo);
-      const bg = safeImg(h.imagen_fondo);
-      if (bg) $id('hero-img').src = bg;
+      const driveHero = extraerDriveFileId(h.imagen_fondo_drive || (data.hero_drive && data.hero_drive.archivo) || '');
+      const resolvedHero = driveHero
+        ? 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveHero) + '=w1920'
+        : safeImg(h.imagen_fondo);
+      if (resolvedHero) {
+        const hEl = $id('hero-img');
+        if (hEl.src !== resolvedHero) hEl.src = resolvedHero;
+        hEl.classList.remove('opacity-0');
+        try { localStorage.setItem('ar_hero_img_url', resolvedHero); } catch (_) {}
+      }
       frameImg($id('hero-img'), h.imagen_fondo_posicion, h.imagen_fondo_zoom);
 
       setText('bio-titulo', data.biografia_titulo);
